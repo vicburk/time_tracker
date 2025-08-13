@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 def init_db():
@@ -106,3 +106,66 @@ def get_time_entries():
         formatted_entries.append(formatted_entry)
 
     return formatted_entries
+
+
+def get_weekly_hours():
+    """
+    Calculate total hours worked per week
+
+    Returns:
+        list of dict with weekly hours data
+    """
+    conn = sqlite3.connect("time_tracking.db")
+    cursor = conn.cursor()
+
+    # Query to group hours by week
+    cursor.execute("""
+        SELECT 
+            strftime('%Y-%W', clock_in) as week,
+            SUM(
+                (julianday(clock_out) - julianday(clock_in)) * 24
+            ) as total_hours
+        FROM time_entries
+        WHERE clock_out IS NOT NULL
+        GROUP BY week
+        ORDER BY week DESC
+        LIMIT 12
+    """)
+
+    weekly_hours = []
+    for row in cursor.fetchall():
+        week, hours = row
+        # Convert week to more readable format
+        start_date = datetime.strptime(f"{week}-1", "%Y-%W-%w")
+        week_label = f"{start_date.strftime('%b %d')} - {(start_date + timedelta(days=6)).strftime('%b %d')}"
+
+        weekly_hours.append({"week": week_label, "hours": round(hours, 2)})
+
+    conn.close()
+    return weekly_hours
+
+
+def get_total_hours():
+    """
+    Calculate total hours worked
+
+    Returns:
+        float: Total hours worked
+    """
+    conn = sqlite3.connect("time_tracking.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT 
+            SUM(
+                (julianday(clock_out) - julianday(clock_in)) * 24
+            ) as total_hours
+        FROM time_entries
+        WHERE clock_out IS NOT NULL
+    """)
+
+    result = cursor.fetchone()
+    total_hours = result[0] if result[0] is not None else 0
+
+    conn.close()
+    return round(total_hours, 2)

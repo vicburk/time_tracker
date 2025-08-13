@@ -79,6 +79,10 @@ async function loadEntries() {
             
             entriesList.appendChild(li);
         });
+
+        // Optionally, trigger dashboard refresh
+        // If you have a refreshDashboard function
+        // refreshDashboard();
     } catch (error) {
         console.error("Error loading entries:", error);
     }

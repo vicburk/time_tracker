@@ -1,5 +1,12 @@
 from flask import Flask, render_template, request, jsonify
-from database import init_db, log_clock_in, log_clock_out, get_time_entries
+from database import (
+    init_db,
+    log_clock_in,
+    log_clock_out,
+    get_time_entries,
+    get_weekly_hours,
+    get_total_hours,
+)
 import traceback
 
 app = Flask(__name__)
@@ -10,7 +17,12 @@ init_db()
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    # Get weekly hours and total hours for the main page
+    weekly_hours = get_weekly_hours()
+    total_hours = get_total_hours()
+    return render_template(
+        "index.html", weekly_hours=weekly_hours, total_hours=total_hours
+    )
 
 
 @app.route("/clock-in", methods=["POST"])
@@ -50,6 +62,29 @@ def entries():
         return jsonify({"status": "error", "message": str(e)}), 500
 
 
+@app.route("/api/weekly-hours")
+def api_weekly_hours():
+    """
+    API endpoint for weekly hours data
+    """
+    try:
+        weekly_hours = get_weekly_hours()
+        return jsonify(weekly_hours)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/total-hours")
+def api_total_hours():
+    """
+    API endpoint for total hours
+    """
+    try:
+        total_hours = get_total_hours()
+        return jsonify({"total_hours": total_hours})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0")  # Ensure it's accessible from all interfaces
-

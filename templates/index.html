@@ -1,17 +1,85 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Time Tracker</title>
+    <title>Time Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .time-tracking-section, .dashboard-section {
+            margin-bottom: 20px;
+        }
+        .dashboard-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        /* New button styles */
+        #clockInBtn {
+            background-color: green;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        #clockInBtn:hover {
+            background-color: darkgreen;
+        }
+        
+        #clockOutBtn {
+            background-color: red;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        #clockOutBtn:hover {
+            background-color: darkred;
+        }
+        
+        #clockOutBtn:disabled {
+            background-color: lightgray;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
 <body>
-  <h1>Time Tracker</h1>
-  <button id="clockInBtn">Clock In</button>
-  <button id="clockOutBtn">Clock Out</button>
- 
-  <h2>Time Entries</h2>
-  <ul id="entriesList"></ul>
+    <h1>Time Tracker</h1>
+
+    <div class="time-tracking-section">
+        <h2>Time Tracking</h2>
+        <button id="clockInBtn">Clock In</button>
+        <button id="clockOutBtn" disabled>Clock Out</button>
+        
+        <h3>Recent Entries</h3>
+        <ul id="entriesList"></ul>
+    </div>
+
+    <div class="dashboard-section">
+        <h2>Dashboard</h2>
+        <div class="dashboard-stats">
+            <div>
+                <strong>Total Hours Worked:</strong> 
+                <span id="totalHours">0</span> hours
+            </div>
+        </div>
+        <canvas id="weeklyHoursChart"></canvas>
+    </div>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Prepare for Chart.js initialization
+        let weeklyHoursData = [];
+    </script>
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
 </body>
 </html>
-
